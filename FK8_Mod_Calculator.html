@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FK8 Type R Mod Calculator</title>
+<style>
+  :root{
+    --bg: #0f1113;
+    --panel: #16191c;
+    --panel-2: #1c2024;
+    --line: #2a2f34;
+    --text: #e9ebec;
+    --text-dim: #9aa3ab;
+    --amber: #f2a33d;
+    --amber-dim: #7a5a26;
+    --red: #d84b3d;
+    --green: #3fae6e;
+    --mono: 'Courier New', Consolas, monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    margin:0;
+    padding: 24px 16px 48px;
+  }
+  .wrap{ max-width: 920px; margin: 0 auto; }
+  .hdr{
+    display:flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid var(--amber);
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+  }
+  .hdr h1{
+    font-size: 20px;
+    letter-spacing: 0.5px;
+    margin: 0 0 4px;
+    font-weight: 700;
+  }
+  .hdr .sub{ color: var(--text-dim); font-size: 13px; }
+  .hdr .badge{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--amber);
+    border: 1px solid var(--amber-dim);
+    padding: 4px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .grid{
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 760px){ .grid{ grid-template-columns: 1fr; } }
+  .panel{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 18px;
+  }
+  .panel h2{
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin: 0 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  label{
+    display:block;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin: 14px 0 6px;
+  }
+  label:first-of-type{ margin-top: 0; }
+  select, input[type=range]{
+    width: 100%;
+  }
+  select{
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 9px 10px;
+    font-size: 14px;
+  }
+  select:focus{ outline: 1px solid var(--amber); }
+  input[type=range]{
+    -webkit-appearance:none;
+    height: 4px;
+    background: var(--line);
+    border-radius: 2px;
+    margin-top: 6px;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width: 16px; height:16px;
+    border-radius:50%;
+    background: var(--amber);
+    cursor:pointer;
+  }
+  .row-out{
+    display:flex; justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top:4px;
+  }
+  .row-out span.val{ color: var(--amber); }
+  .readout{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat{
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 14px 12px;
+    text-align:center;
+  }
+  .stat .lbl{ font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim); margin-bottom: 6px;}
+  .stat .num{ font-family: var(--mono); font-size: 24px; font-weight: 700; }
+  .stat .num.hp{ color: var(--amber); }
+  .stat .num.tq{ color: #6fb7e0; }
+  .stat .num.acc{ color: var(--green); }
+  canvas{ max-width: 100%; }
+  .note{
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .rating{
+    display:flex; gap:8px; margin-top: 14px; flex-wrap: wrap;
+  }
+  .pill{
+    font-size:11px;
+    font-family: var(--mono);
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--text-dim);
+  }
+  .pill.on{ border-color: var(--amber); color: var(--amber); }
+  .barwrap{ margin-top: 20px; }
+  .barlbl{ display:flex; justify-content: space-between; font-size:12px; color: var(--text-dim); margin-bottom: 4px; font-family: var(--mono); }
+  .bar{ height: 8px; background: var(--panel-2); border-radius: 4px; overflow:hidden; margin-bottom: 14px; border:1px solid var(--line); }
+  .bar-fill{ height: 100%; background: linear-gradient(90deg, var(--amber), var(--red)); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <div>
+      <h1>FK8 TYPE R // MOD CALCULATOR</h1>
+      <div class="sub">Estimated gains from intake + tune + exhaust combinations</div>
+    </div>
+    <div class="badge">K20C1 · 2.0L TURBO</div>
+  </div>
+
+  <div class="grid">
+
+    <div class="panel">
+      <h2>Configuration</h2>
+
+      <label for="intake">Intake</label>
+      <select id="intake">
+        <option value="stock">Stock airbox</option>
+        <option value="mishimoto">Mishimoto Performance</option>
+        <option value="injen">Injen Evolution</option>
+        <option value="afe">aFe Takeda Momentum</option>
+        <option value="prl" selected>PRL High Volume Intake</option>
+        <option value="eventuri">Eventuri Carbon V2</option>
+      </select>
+
+      <label for="exhaust">Exhaust</label>
+      <select id="exhaust">
+        <option value="stock">Stock catback</option>
+        <option value="catback">Aftermarket catback</option>
+        <option value="downpipe">Catted downpipe + catback</option>
+        <option value="race">Race downpipe + catback</option>
+      </select>
+
+      <label for="tune">Tune stage</label>
+      <select id="tune">
+        <option value="stock">Stock ECU</option>
+        <option value="stage1">Stage 1 (91 oct, bolt-ons)</option>
+        <option value="stage2">Stage 2 (higher boost target)</option>
+      </select>
+
+      <label for="usage">Priority</label>
+      <select id="usage">
+        <option value="street">Street reliability</option>
+        <option value="track">Track / peak output</option>
+      </select>
+
+      <div class="rating" id="ratingPills"></div>
+
+      <div class="note" id="configNote"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Estimated output</h2>
+
+      <div class="readout">
+        <div class="stat">
+          <div class="lbl">Peak HP gain</div>
+          <div class="num hp" id="outHp">+0</div>
+        </div>
+        <div class="stat">
+          <div class="lbl">Peak TQ gain</div>
+          <div class="num tq" id="outTq">+0</div>
+        </div>
+        <div class="stat">
+          <div class="lbl">60&ndash;130 mph</div>
+          <div class="num acc" id="outAcc">&minus;0.0s</div>
+        </div>
+      </div>
+
+      <div style="position:relative; height:230px;">
+        <canvas id="curveChart" role="img" aria-label="Estimated power curve delta vs stock across the rev range"></canvas>
+      </div>
+
+      <div class="barwrap">
+        <div class="barlbl"><span>Mid-range torque emphasis</span><span id="midVal">0%</span></div>
+        <div class="bar"><div class="bar-fill" id="midBar" style="width:0%"></div></div>
+        <div class="barlbl"><span>Top-end power emphasis</span><span id="topVal">0%</span></div>
+        <div class="bar"><div class="bar-fill" id="topBar" style="width:0%"></div></div>
+        <div class="barlbl"><span>Heat-soak resistance</span><span id="heatVal">0%</span></div>
+        <div class="bar"><div class="bar-fill" id="heatBar" style="width:0%"></div></div>
+      </div>
+
+      <div class="note" id="reliabilityNote"></div>
+    </div>
+
+  </div>
+
+  <div class="note" style="margin-top:20px; text-align:center;">
+    Estimates are modeled from published manufacturer dyno sheets, independent testing (Hondata's 6-intake comparison), and forum-reported combinations.
+    60&ndash;130 mph delta is calibrated to Eventuri's V-Box-measured &minus;1.2s at ~17 whp gain and scaled proportionally &mdash; actual results depend on tune quality, ambient temperature, tires, and road surface. Not a substitute for a dyno-verified tune.
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const intakeData = {
+  stock:    { hp: 0,  tq: 0,  mid: 0,  top: 0,  heat: 50, label: 'Stock airbox' },
+  mishimoto:{ hp: 16.7, tq: 20.1, mid: 55, top: 45, heat: 65, label: 'Mishimoto' },
+  injen:    { hp: 14, tq: 18, mid: 40, top: 55, heat: 60, label: 'Injen Evolution' },
+  afe:      { hp: 14, tq: 16, mid: 50, top: 50, heat: 60, label: 'aFe Takeda Momentum' },
+  prl:      { hp: 11.5, tq: 15, mid: 75, top: 40, heat: 55, label: 'PRL High Volume Intake' },
+  eventuri: { hp: 17,  tq: 25.5, mid: 65, top: 80, heat: 90, label: 'Eventuri Carbon V2' }
+};
+
+const exhaustData = {
+  stock:    { hp: 0,  tq: 0 },
+  catback:  { hp: 4,  tq: 3 },
+  downpipe: { hp: 15, tq: 12 },
+  race:     { hp: 22, tq: 16 }
+};
+
+const tuneData = {
+  stock:  { mult: 1.0,  label: 'Stock ECU maintains conservative boost and timing.' },
+  stage1: { mult: 1.35, label: 'Stage 1 map raises boost target and optimizes timing for the added airflow.' },
+  stage2: { mult: 1.75, label: 'Stage 2 pushes boost further; gains scale with downpipe/exhaust flow.' }
+};
+
+const ACCEL_CALIBRATION = 1.2 / 17;
+
+function calc(){
+  const intake = intakeData[document.getElementById('intake').value];
+  const exhaust = exhaustData[document.getElementById('exhaust').value];
+  const tune = tuneData[document.getElementById('tune').value];
+  const usage = document.getElementById('usage').value;
+
+  const baseHp = intake.hp + exhaust.hp;
+  const baseTq = intake.tq + exhaust.tq;
+  const hp = baseHp * tune.mult;
+  const tq = baseTq * tune.mult;
+  const accel = hp * ACCEL_CALIBRATION;
+
+  document.getElementById('outHp').textContent = '+' + hp.toFixed(1);
+  document.getElementById('outTq').textContent = '+' + tq.toFixed(1);
+  document.getElementById('outAcc').textContent = (accel > 0 ? '\u2212' : '') + accel.toFixed(2) + 's';
+
+  const mid = Math.round(intake.mid * (usage === 'street' ? 1.1 : 0.9));
+  const top = Math.round(intake.top * (usage === 'track' ? 1.15 : 0.9) + (tune.mult - 1) * 20);
+  const heat = intake.heat;
+
+  document.getElementById('midVal').textContent = Math.min(mid,100) + '%';
+  document.getElementById('midBar').style.width = Math.min(mid,100) + '%';
+  document.getElementById('topVal').textContent = Math.min(top,100) + '%';
+  document.getElementById('topBar').style.width = Math.min(top,100) + '%';
+  document.getElementById('heatVal').textContent = heat + '%';
+  document.getElementById('heatBar').style.width = heat + '%';
+
+  const pills = document.getElementById('ratingPills');
+  pills.innerHTML = '';
+  const tags = [];
+  if (intake.heat >= 80) tags.push({t:'Best heat-soak control', on:true});
+  else if (intake.heat <= 55) tags.push({t:'Heat-soak sensitive', on:false});
+  if (intake.mid >= 65) tags.push({t:'Strong mid-range', on:true});
+  if (intake.top >= 65) tags.push({t:'Strong top-end', on:true});
+  if (document.getElementById('intake').value === 'stock') tags.push({t:'Baseline / no gain', on:false});
+  tags.forEach(tg => {
+    const el = document.createElement('span');
+    el.className = 'pill' + (tg.on ? ' on' : '');
+    el.textContent = tg.t;
+    pills.appendChild(el);
+  });
+
+  document.getElementById('configNote').textContent = tune.label;
+
+  let relNote = '';
+  if (usage === 'track') {
+    relNote = intake.heat >= 80
+      ? intake.label + ' holds gains best under sustained track heat soak &mdash; the sealed dual-inlet design keeps IAT low on repeated hot laps.'
+      : intake.label + ' will see reduced gains on track as intake air temps climb across back-to-back sessions.';
+  } else {
+    relNote = tune.mult > 1
+      ? 'For daily street driving, confirm fuel trims stay within factory spec after tuning &mdash; ' + intake.label + ' is rated for ' + (document.getElementById('intake').value === 'prl' ? 'factory-like trims with no tune required at Standard Bore.' : 'stable AFR without a mandatory retune.')
+      : intake.label + ' is a reliable, no-tune-required street setup.';
+  }
+  document.getElementById('reliabilityNote').textContent = relNote;
+
+  updateChart(intake, hp, tune);
+}
+
+let chart;
+function updateChart(intake, peakHp, tune){
+  const labels = ['2000','3000','4000','5000','6000','6900'];
+  const midWeight = intake.mid / 100;
+  const topWeight = intake.top / 100;
+  const shape = [0.35, 0.55, 0.85 * (0.6 + midWeight*0.4), 1.0, 0.9 * (0.6 + topWeight*0.4), 0.75 * (0.6 + topWeight*0.4)];
+  const data = shape.map(s => +(s * peakHp).toFixed(1));
+
+  const ctx = document.getElementById('curveChart');
+  if (chart) chart.destroy();
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Estimated HP delta vs stock',
+        data: data,
+        borderColor: '#f2a33d',
+        backgroundColor: 'rgba(242,163,61,0.12)',
+        fill: true,
+        tension: 0.35,
+        pointRadius: 3,
+        pointBackgroundColor: '#f2a33d',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: {
+          title: { display: true, text: 'RPM', color: '#9aa3ab', font: { size: 11 } },
+          ticks: { color: '#9aa3ab', font: { size: 11 } },
+          grid: { color: '#2a2f34' }
+        },
+        y: {
+          title: { display: true, text: 'HP delta', color: '#9aa3ab', font: { size: 11 } },
+          ticks: { color: '#9aa3ab', font: { size: 11 } },
+          grid: { color: '#2a2f34' },
+          beginAtZero: true
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (c) => '+' + c.parsed.y + ' hp vs stock'
+          }
+        }
+      }
+    }
+  });
+}
+
+['intake','exhaust','tune','usage'].forEach(id => {
+  document.getElementById(id).addEventListener('change', calc);
+});
+
+calc();
+</script>
+
+</body>
+</html>
